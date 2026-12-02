@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, Roboto, sans-serif; }
+  body {
+    background: #1C1C1E;
+    color: #FFFFFF;
+    padding: 14px 16px;
+    border-radius: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .left { width: 60%; }
+  .right { width: 38%; text-align: right; display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+  .title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .date { font-size: 13px; color: #8E8E93; margin-bottom: 10px; }
+  .row { font-size: 13px; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .time { color: #8E8E93; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .lunch { color: #34C759; }
+  .status { font-size: 12px; color: #8E8E93; margin-bottom: 2px; }
+  .timer { font-size: 28px; font-weight: 700; color: #34C759; line-height: 1.1; }
+  .done { color: #8E8E93; font-size: 13px; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="title" id="title">Расписание</div>
+    <div id="list"></div>
+  </div>
+  <div class="right">
+    <div class="date" id="date"></div>
+    <div>
+      <div class="status" id="status"></div>
+      <div class="timer" id="timer"></div>
+    </div>
+  </div>
+
+<script>
+const schedule = {
+  1: [
+    { end: 515, t: "08:00", n: "Разговоры о важном" },
+    { end: 555, t: "08:40", n: "Русский язык" },
+    { end: 600, t: "09:25", n: "Алгебра" },
+    { end: 645, t: "10:10", n: "Геометрия" },
+    { end: 655, t: "10:45", n: "🍽️ Столовая", lunch: true },
+    { end: 690, t: "10:55", n: "Химия" },
+    { end: 730, t: "11:35", n: "Физ-ра" },
+    { end: 770, t: "12:15", n: "Музыка" }
+  ],
+  2: [
+    { end: 515, t: "08:00", n: "Физ-ра" },
+    { end: 555, t: "08:40", n: "Труд" },
+    { end: 600, t: "09:25", n: "Биология" },
+    { end: 645, t: "10:10", n: "Русский язык" },
+    { end: 655, t: "10:45", n: "🍽️ Столовая", lunch: true },
+    { end: 690, t: "10:55", n: "Геометрия" },
+    { end: 865, t: "13:00", n: "🎵 Специальность (2 ур.)" }
+  ],
+  3: [
+    { end: 515, t: "08:00", n: "Русский язык" },
+    { end: 555, t: "08:40", n: "Алгебра" },
+    { end: 600, t: "09:25", n: "Технология" },
+    { end: 645, t: "10:10", n: "Биология" },
+    { end: 655, t: "10:45", n: "🍽️ Столовая", lunch: true },
+    { end: 690, t: "10:55", n: "Английский язык" },
+    { end: 730, t: "11:35", n: "Литература" },
+    { end: 770, t: "12:15", n: "История" },
+    { end: 1030, t: "16:10", n: "🎵 Хор" },
+    { end: 1075, t: "17:15", n: "🎵 Ансамбль" }
+  ],
+  4: [
+    { end: 515, t: "08:00", n: "Россия — мои горизонты" },
+    { end: 555, t: "08:40", n: "Физика" },
+    { end: 600, t: "09:25", n: "История" },
+    { end: 645, t: "10:10", n: "Алгебра" },
+    { end: 655, t: "10:45", n: "🍽️ Столовая", lunch: true },
+    { end: 690, t: "10:55", n: "Химия" },
+    { end: 730, t: "11:35", n: "Литература" },
+    { end: 770, t: "12:15", n: "История" }
+  ],
+  5: [
+    { end: 515, t: "08:00", n: "Английский язык" },
+    { end: 555, t: "08:40", n: "Краеведение" },
+    { end: 600, t: "09:25", n: "Обществознание" },
+    { end: 645, t: "10:10", n: "Геометрия" },
+    { end: 655, t: "10:45", n: "🍽️ Столовая", lunch: true },
+    { end: 690, t: "10:55", n: "География" },
+    { end: 730, t: "11:35", n: "Физика" },
+    { end: 770, t: "12:15", n: "Информатика" },
+    { end: 1110, t: "16:30", n: "🎵 Сольфеджио / муз. лит." }
+  ],
+  6: [
+    { end: 520, t: "08:00", n: "Физика" },
+    { end: 565, t: "08:45", n: "Химия" },
+    { end: 610, t: "09:30", n: "Английский язык" },
+    { end: 625, t: "10:10", n: "🍽️ Столовая", lunch: true },
+    { end: 665, t: "10:25", n: "ОБЗР" },
+    { end: 710, t: "11:10", n: "Уроки словесности" },
+    { end: 780, t: "12:20", n: "🎵 Специальность" },
+    { end: 825, t: "13:05", n: "🎵 Конц. класс" }
+  ]
+};
+
+const bellsWeek = [
+  [480, "До 1 урока"], [515, "1 урок"], [520, "Перемена"],
+  [555, "2 урок"], [565, "Перемена"], [600, "3 урок"],
+  [610, "Перемена"], [645, "4 урок"], [655, "Столовая"],
+  [690, "5 урок"], [695, "Перемена"], [730, "6 урок"],
+  [735, "Перемена"], [770, "7 урок"]
+];
+
+const bellsSat = [
+  [480, "До 1 урока"], [520, "1 урок"], [525, "Перемена"],
+  [565, "2 урок"], [570, "Перемена"], [610, "3 урок"],
+  [625, "Столовая"], [665, "4 урок"], [670, "Перемена"],
+  [710, "5 урок"]
+];
+
+function update() {
+  const now = new Date();
+  const day = now.getDay();
+  const mins = now.getHours() * 60 + now.getMinutes();
+
+  const dateStr = now.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('date').textContent = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
+
+  const listEl = document.getElementById('list');
+  const statusEl = document.getElementById('status');
+  const timerEl = document.getElementById('timer');
+  const titleEl = document.getElementById('title');
+
+  // Ночной режим (23:00 - 07:20)
+  if (mins >= 1380 || mins < 440) {
+    titleEl.textContent = "🌙 Отбой";
+    listEl.innerHTML = '<div class="done">23:00 – 07:20</div>';
+    const diff = mins >= 1380 ? (1880 - mins) : (440 - mins);
+    statusEl.textContent = "До подъёма";
+    timerEl.textContent = Math.floor(diff / 60) + "ч " + (diff % 60) + "м";
+    return;
+  }
+
+  // Воскресенье
+  if (day === 0) {
+    titleEl.textContent = "🎉 Воскресенье";
+    listEl.innerHTML = '<div class="done">Сегодня выходной</div>';
+    statusEl.textContent = "Отдых";
+    timerEl.textContent = "Выходной";
+    return;
+  }
+
+  // Список уроков
+  titleEl.textContent = "Расписание";
+  const lessons = (schedule[day] || []).filter(item => mins < item.end);
+  if (lessons.length === 0) {
+    listEl.innerHTML = '<div class="done">Занятия закончились</div>';
+  } else {
+    listEl.innerHTML = lessons.map(item =>
+      `<div class="row"><span class="time">${item.t}</span><span class="${item.lunch ? 'lunch' : ''}">${item.n}</span></div>`
+    ).join('');
+  }
+
+  // Таймер
+  const bells = day === 6 ? bellsSat : bellsWeek;
+  const active = bells.find(b => mins < b[0]);
+  if (active) {
+    statusEl.textContent = active[1];
+    timerEl.textContent = (active[0] - mins) + " мин";
+  } else {
+    const toSleep = 1380 - mins;
+    statusEl.textContent = "До отбоя";
+    timerEl.textContent = Math.floor(toSleep / 60) + "ч " + (toSleep % 60) + "м";
+  }
+}
+
+update();
+setInterval(update, 15000);
+</script>
+</body>
+</html>
